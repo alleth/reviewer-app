@@ -22,6 +22,8 @@ use App\Middleware\CorsMiddleware;
 use Cake\Core\Configure;
 use Cake\Error\Middleware\ErrorHandlerMiddleware;
 use Cake\Http\MiddlewareQueue;
+use Cake\Http\Session;
+use Cake\Http\Session\DatabaseSession;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
 use Cake\TestSuite\IntegrationTestTrait;
@@ -106,5 +108,20 @@ class ApplicationTest extends TestCase
         $this->assertSame('Lax', Configure::read('Session.ini')['session.cookie_samesite'] ?? null);
         $this->assertSame(1, Configure::read('Session.ini')['session.cookie_secure'] ?? null);
         $this->assertSame(1, Configure::read('Session.ini')['session.cookie_httponly'] ?? null);
+    }
+
+    /**
+     * Sessions are stored in the database so container redeploys do not sign
+     * out active users.
+     *
+     * @return void
+     */
+    public function testSessionUsesDatabaseEngine(): void
+    {
+        $config = Configure::read('Session');
+        $this->assertSame('database', $config['defaults'] ?? null);
+
+        $session = Session::create($config);
+        $this->assertInstanceOf(DatabaseSession::class, $session->engine());
     }
 }
