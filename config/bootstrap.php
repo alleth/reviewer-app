@@ -122,6 +122,7 @@ ini_set('intl.default_locale', Configure::read('App_old.defaultLocale'));
 /*
  * Register application error and exception handlers.
  */
+\App\Error\Monitoring::init();
 (new ErrorTrap(Configure::read('Error')))->register();
 (new ExceptionTrap(Configure::read('Error')))->register();
 

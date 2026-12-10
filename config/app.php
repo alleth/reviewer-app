@@ -186,6 +186,8 @@ return [
             'Cake\Http\Exception\NotFoundException',
         ],
         'log' => true,
+        // Also reports to Sentry when SENTRY_DSN is set (ACTION_PLAN B5).
+        'logger' => \App\Error\SentryErrorLogger::class,
         'trace' => true,
         'ignoredDeprecationPaths' => [],
     ],
