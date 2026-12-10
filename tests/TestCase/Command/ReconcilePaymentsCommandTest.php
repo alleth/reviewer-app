@@ -322,6 +322,6 @@ class ReconcilePaymentsCommandTest extends TestCase
 
         $this->exec('reconcile_payments --dry-run --limit 1');
 
-        $this->assertOutputContains('--limit of 1 was reached');
+        $this->assertErrorContains('--limit of 1 was reached');
     }
 }
