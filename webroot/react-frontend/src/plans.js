@@ -18,9 +18,9 @@ export const PLANS = [
         days: 7,
         highlight: false,
         features: [
-            'Full reviewer access',
-            'Practice exams',
-            'Progress tracking',
+            { label: 'Full reviewer access', comingSoon: false },
+            { label: 'Practice exams', comingSoon: false },
+            { label: 'Progress tracking', comingSoon: true },
         ],
     },
     {
@@ -32,11 +32,11 @@ export const PLANS = [
         days: 30,
         highlight: true,
         features: [
-            'Full reviewer access',
-            'Practice exams',
-            'Mock exams',
-            'Progress tracking',
-            'Content updates',
+            { label: 'Full reviewer access', comingSoon: false },
+            { label: 'Practice exams', comingSoon: false },
+            { label: 'Mock exams', comingSoon: true },
+            { label: 'Progress tracking', comingSoon: true },
+            { label: 'Content updates', comingSoon: true },
         ],
     },
     {
@@ -48,19 +48,19 @@ export const PLANS = [
         days: 90,
         highlight: false,
         features: [
-            'Everything in 30-Day Access',
-            'A full quarter of access',
-            'Lowest cost per day',
+            { label: 'Everything in 30-Day Access', comingSoon: false },
+            { label: 'A full quarter of access', comingSoon: false },
+            { label: 'Lowest cost per day', comingSoon: false },
         ],
     },
 ];
 
 /** Feature matrix for the "Compare what's included" table (one column per plan). */
 export const COMPARISON = [
-    { label: 'Full reviewer access', values: [true, true, true] },
-    { label: 'Practice exams', values: [true, true, true] },
-    { label: 'Progress tracking', values: [true, true, true] },
-    { label: 'Mock exams', values: [false, true, true] },
-    { label: 'Content updates', values: [false, true, true] },
-    { label: 'Access period', values: ['7 days', '30 days', '90 days'] },
+    { label: 'Full reviewer access', comingSoon: false, values: [true, true, true] },
+    { label: 'Practice exams', comingSoon: false, values: [true, true, true] },
+    { label: 'Progress tracking', comingSoon: true, values: [true, true, true] },
+    { label: 'Mock exams', comingSoon: true, values: [false, true, true] },
+    { label: 'Content updates', comingSoon: true, values: [false, true, true] },
+    { label: 'Access period', comingSoon: false, values: ['7 days', '30 days', '90 days'] },
 ];

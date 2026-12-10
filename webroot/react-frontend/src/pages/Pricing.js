@@ -7,11 +7,13 @@ import {
     FaBolt,
     FaShieldHalved,
     FaArrowRotateLeft,
+    FaRegClock,
 } from 'react-icons/fa6';
 import PublicHeader from '../components/PublicHeader';
 import Modal from '../components/ui/Modal';
 import MobileMenu from '../components/ui/MobileMenu';
 import HandNote from '../components/ui/HandNote';
+import ComingSoonBadge from '../components/ui/ComingSoonBadge';
 import SiteFooter from '../components/SiteFooter';
 import LoginPage from './LoginPage';
 import { PLANS, COMPARISON } from '../plans';
@@ -95,11 +97,28 @@ function PlanCard({ plan, selected, anySelected, busy, onSelect, onContinue }) {
             </div>
             <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">{perDay(plan.price, plan.days)}</p>
 
-            <ul className="mt-5 space-y-2 text-sm text-gray-600 dark:text-gray-300">
-                {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                        <FaCircleCheck className="mt-0.5 shrink-0 text-brand" size={15} />
-                        <span>{f}</span>
+            <ul aria-label={`${plan.name} features`} className="mt-5 space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                {plan.features.map((feature) => (
+                    <li key={feature.label} className="flex items-start gap-2">
+                        {feature.comingSoon ? (
+                            <FaRegClock
+                                className="mt-0.5 shrink-0 text-amber-500 dark:text-amber-400"
+                                size={15}
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <FaCircleCheck
+                                className="mt-0.5 shrink-0 text-brand"
+                                size={15}
+                                aria-hidden="true"
+                            />
+                        )}
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span className={feature.comingSoon ? 'text-gray-500 dark:text-gray-400' : undefined}>
+                                {feature.label}
+                            </span>
+                            {feature.comingSoon && <ComingSoonBadge />}
+                        </span>
                     </li>
                 ))}
             </ul>
@@ -274,10 +293,17 @@ export default function Pricing({ user = null }) {
                         <tbody>
                             {COMPARISON.map((row) => (
                                 <tr key={row.label} className="border-b border-gray-100 dark:border-gray-800">
-                                    <td className="py-3 pr-4 text-gray-700 dark:text-gray-300">{row.label}</td>
+                                    <td className="py-3 pr-4 text-gray-700 dark:text-gray-300">
+                                        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                                            <span className={row.comingSoon ? 'text-gray-500 dark:text-gray-400' : undefined}>
+                                                {row.label}
+                                            </span>
+                                            {row.comingSoon && <ComingSoonBadge />}
+                                        </span>
+                                    </td>
                                     {row.values.map((v, i) => (
                                         <td key={i} className="px-4 py-3 text-center text-gray-600 dark:text-gray-300">
-                                            <CompareCell value={v} />
+                                            <CompareCell value={v} comingSoon={row.comingSoon} />
                                         </td>
                                     ))}
                                 </tr>
@@ -330,8 +356,37 @@ export default function Pricing({ user = null }) {
     );
 }
 
-function CompareCell({ value }) {
-    if (value === true) return <FaCircleCheck className="mx-auto text-brand" size={16} />;
-    if (value === false) return <FaMinus className="mx-auto text-gray-300 dark:text-gray-600" size={14} />;
+function CompareCell({ value, comingSoon = false }) {
+    if (value === true) {
+        if (comingSoon) {
+            return (
+                <span
+                    className="inline-flex items-center justify-center"
+                    title="Included once launched (Coming Soon)"
+                >
+                    <FaRegClock
+                        className="text-amber-500 dark:text-amber-400"
+                        size={15}
+                        aria-hidden="true"
+                    />
+                    <span className="sr-only">Included (Coming Soon)</span>
+                </span>
+            );
+        }
+        return (
+            <span className="inline-flex items-center justify-center">
+                <FaCircleCheck className="text-brand" size={16} aria-hidden="true" />
+                <span className="sr-only">Included</span>
+            </span>
+        );
+    }
+    if (value === false) {
+        return (
+            <span className="inline-flex items-center justify-center">
+                <FaMinus className="text-gray-300 dark:text-gray-600" size={14} aria-hidden="true" />
+                <span className="sr-only">Not included</span>
+            </span>
+        );
+    }
     return <span>{value}</span>;
 }
