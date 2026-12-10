@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller\Api;
 
 use App\Controller\AppController as BaseController;
+use App\Payment\Plans;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\I18n\DateTime;
@@ -48,6 +49,50 @@ class AppController extends BaseController
                 'reason' => 'no_active_pass',
                 'message' => 'An active pass is required to access reviewer content.',
             ], 403);
+        }
+
+        return null;
+    }
+
+    /**
+     * 403 unless one of the user's active passes is on a plan that includes
+     * the feature (\App\Payment\Plans::FEATURES). Call after the pass check
+     * in beforeFilter(), from a controller's own beforeFilter().
+     *
+     * @param string $feature A key of \App\Payment\Plans::FEATURES.
+     * @return \Cake\Http\Response|null A JSON 403 to halt dispatch, or null to continue.
+     */
+    protected function requireFeature(string $feature): ?Response
+    {
+        $userId = $this->activeUserId();
+        if ($userId !== null && $this->planIdWithFeature($userId, $feature) !== null) {
+            return null;
+        }
+
+        return $this->json([
+            'success' => false,
+            'reason' => 'plan_upgrade_required',
+            'feature' => $feature,
+            'message' => 'Your current plan does not include this feature. Upgrade to the 30-day or 90-day plan.',
+        ], 403);
+    }
+
+    /**
+     * The plan id of an active pass that includes the feature, or null.
+     *
+     * @param int $userId The signed-in user.
+     * @param string $feature A key of \App\Payment\Plans::FEATURES.
+     * @return string|null
+     */
+    protected function planIdWithFeature(int $userId, string $feature): ?string
+    {
+        $passes = $this->fetchTable('Passes')->find()
+            ->where(['user_id' => $userId, 'status' => 'paid', 'expires_at >' => new DateTime()])
+            ->all();
+        foreach ($passes as $pass) {
+            if (Plans::includes($feature, (string)$pass->plan_id)) {
+                return (string)$pass->plan_id;
+            }
         }
 
         return null;

@@ -23,6 +23,28 @@ final class Plans
     ];
 
     /**
+     * Features that are not part of every plan, and the plans that include
+     * them. Mirrors the COMPARISON matrix in webroot/react-frontend/src/plans.js
+     * (the 7-day pass excludes mock exams); everything else on that page is
+     * in all three plans. Gate a feature with \App\Controller\Api\AppController::requireFeature().
+     *
+     * @var array<string, list<string>>
+     */
+    public const FEATURES = [
+        'mock_exams' => ['30-day', '90-day'],
+    ];
+
+    /**
+     * @param string $feature A key of FEATURES.
+     * @param string $planId Plan id.
+     * @return bool Whether the plan includes the feature (false for an unknown feature or plan).
+     */
+    public static function includes(string $feature, string $planId): bool
+    {
+        return in_array($planId, self::FEATURES[$feature] ?? [], true);
+    }
+
+    /**
      * @param string $id Plan id.
      * @return array{name: string, days: int, price: float}|null
      */
