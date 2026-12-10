@@ -295,4 +295,33 @@ class ReconcilePaymentsCommandTest extends TestCase
         $this->assertOutputContains('0 pending pass(es)');
         $this->assertEquals($expiry, $this->getTableLocator()->get('Passes')->get($pass->pass_id)->expires_at);
     }
+
+    /**
+     * A cron service started without the Xendit key fails once, clearly,
+     * and touches nothing.
+     */
+    public function testFailsFastWithoutTheXenditKey(): void
+    {
+        $pass = $this->pendingPass(30);
+        $this->setEnv('XENDIT_SECRET_KEY', '');
+
+        $this->exec('reconcile_payments');
+
+        $this->assertExitError();
+        $this->assertErrorContains('XENDIT_SECRET_KEY is not configured');
+        $this->assertSame('pending', $this->passStatus($pass));
+    }
+
+    /**
+     * A run that hits --limit says so, so a backlog is never silent.
+     */
+    public function testWarnsWhenTheLimitIsReached(): void
+    {
+        $this->pendingPass(30);
+        $this->pendingPass(31);
+
+        $this->exec('reconcile_payments --dry-run --limit 1');
+
+        $this->assertOutputContains('--limit of 1 was reached');
+    }
 }
