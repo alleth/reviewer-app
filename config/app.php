@@ -460,7 +460,9 @@ return [
      * To use database sessions, load the SQL file located at config/schema/sessions.sql
      */
     'Session' => [
-        'defaults' => 'php',
+        // Store sessions in the `sessions` database table (DatabaseSession) so
+        // container redeploys and restarts do not sign out active users.
+        'defaults' => 'database',
         'ini' => [
             // Lax: the SPA and the API are same-site (career-pass.org /
             // api.career-pass.org, and localhost in dev), so the cookie still
