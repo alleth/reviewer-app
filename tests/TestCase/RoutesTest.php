@@ -85,6 +85,7 @@ class RoutesTest extends TestCase
             '/api/google-login',
             '/api/login',
             '/api/logout',
+            '/api/mock-exams/access',
             '/api/password/change',
             '/api/password/forgot',
             '/api/password/reset',
