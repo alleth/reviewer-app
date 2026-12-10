@@ -18,7 +18,7 @@
         "cakephp/debug_kit": "^5.0.0",
         "josegonzalez/dotenv": "^4.0",
         "phpstan/phpstan": "^1.12",
-        "phpunit/phpunit": "^11.5.58"
+        "phpunit/phpunit": "^13.5.1"
     },
     "suggest": {
         "cakephp/repl": "Console tools for a REPL interface for CakePHP applications.",
