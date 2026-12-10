@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaCircleCheck } from 'react-icons/fa6';
+import { FaCircleCheck, FaRegClock } from 'react-icons/fa6';
+import ComingSoonBadge from '../components/ui/ComingSoonBadge';
 import { PLANS } from '../plans';
 import { getPurchases } from '../reviewers';
 import { startCheckout } from '../api';
@@ -93,11 +94,28 @@ export default function DashboardPlans({ user }) {
                                 <span className="ml-1 text-sm text-gray-500 dark:text-gray-400">/ {plan.days} days</span>
                             </div>
 
-                            <ul className="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-300">
-                                {plan.features.map((f) => (
-                                    <li key={f} className="flex gap-2">
-                                        <FaCircleCheck className="mt-0.5 shrink-0 text-brand" size={14} />
-                                        <span>{f}</span>
+                            <ul aria-label={`${plan.name} features`} className="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                                {plan.features.map((feature) => (
+                                    <li key={feature.label} className="flex items-start gap-2">
+                                        {feature.comingSoon ? (
+                                            <FaRegClock
+                                                className="mt-0.5 shrink-0 text-amber-500 dark:text-amber-400"
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                        ) : (
+                                            <FaCircleCheck
+                                                className="mt-0.5 shrink-0 text-brand"
+                                                size={14}
+                                                aria-hidden="true"
+                                            />
+                                        )}
+                                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                            <span className={feature.comingSoon ? 'text-gray-500 dark:text-gray-400' : undefined}>
+                                                {feature.label}
+                                            </span>
+                                            {feature.comingSoon && <ComingSoonBadge />}
+                                        </span>
                                     </li>
                                 ))}
                             </ul>
