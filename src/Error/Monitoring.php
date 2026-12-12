@@ -7,7 +7,6 @@ use Sentry\Event;
 use Sentry\EventHint;
 use Sentry\SentrySdk;
 use Throwable;
-
 use function Sentry\captureException;
 use function Sentry\init;
 
