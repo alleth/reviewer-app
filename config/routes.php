@@ -40,6 +40,8 @@ return function (RouteBuilder $routes): void {
         );
         // Read-only: content comes from bin/cake import_questions, so there are
         // no write routes (H6).
+        // Mock exams: 30-day and 90-day plans only (Plans::FEATURES).
+        $builder->connect('/mock-exams/access', ['controller' => 'MockExams', 'action' => 'access']);
         $builder->resources('Topics', ['only' => ['index', 'view']]);
     });
 
