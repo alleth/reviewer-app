@@ -82,6 +82,14 @@ class ReconcilePaymentsCommand extends Command
         $failAfter = max(1, (int)$args->getOption('fail-after'));
         $limit = max(1, (int)$args->getOption('limit'));
 
+        // Fail once, clearly, when Xendit can't be called at all (a cron
+        // service started without the key), instead of one error per pass.
+        if ((string)env('XENDIT_SECRET_KEY') === '') {
+            $io->error('XENDIT_SECRET_KEY is not configured: nothing was checked.');
+
+            return static::CODE_ERROR;
+        }
+
         /** @var \App\Model\Table\PassesTable $passes */
         $passes = $this->fetchTable('Passes');
         $service = new PassService($passes);
@@ -122,6 +130,10 @@ class ReconcilePaymentsCommand extends Command
             $expiredMaxAge,
         ));
 
+        if (count($pending) >= $limit || count($expired) >= $limit) {
+            $io->warning("The --limit of {$limit} was reached; the rest is picked up on the next run.");
+        }
+
         $counts = [];
         $needsAttention = 0;
         foreach (array_merge($pending, $expired) as $pass) {
@@ -156,7 +168,12 @@ class ReconcilePaymentsCommand extends Command
         foreach ($counts as $result => $n) {
             $summary[] = "{$result}={$n}";
         }
-        $io->out('Done' . ($summary !== [] ? ': ' . implode(', ', $summary) : '') . '.');
+        $line = 'Done' . ($summary !== [] ? ': ' . implode(', ', $summary) : '') . '.';
+        $io->out($line);
+        if (!$dryRun) {
+            // One heartbeat per live run, so a silent scheduler is noticeable.
+            Log::info("[reconcile_payments] run finished. {$line}", ['scope' => 'payments']);
+        }
 
         if ($needsAttention > 0) {
             $io->error("{$needsAttention} pass(es) need attention (see above).");
